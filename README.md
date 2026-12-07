@@ -155,7 +155,7 @@ sequenceDiagram
 
 | Hora (Brasília) | O que acontece |
 |---|---|
-| **06h30 · 12h30 · 18h30** | O robô confere a data do `catalog.json`. Se o catálogo de hoje ainda não saiu, monta tudo (coleta, pontua, ordena, gira a ordem e valida) e, se tudo passar, faz o commit na `main`; o Cloudflare publica em poucos minutos, já com as fotos do destaque recodificadas em AVIF pelo build. Se o de hoje já está publicado, encerra em segundos sem gastar cota |
+| **00h43 · 03h43 · 12h43** | O robô confere a data do `catalog.json`. Se o catálogo de hoje ainda não saiu, monta tudo (coleta, pontua, ordena, gira a ordem e valida) e, se tudo passar, faz o commit na `main`; o Cloudflare publica em poucos minutos, já com as fotos do destaque recodificadas em AVIF pelo build. Se o de hoje já está publicado, encerra em segundos sem gastar cota |
 | **Se tudo falhar** | O catálogo do dia anterior continua no ar e o robô abre uma issue no repositório (ou comenta na que já está aberta) |
 
 ### A curadoria
