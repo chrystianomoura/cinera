@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import sharp from "sharp";
 import { expect, test } from "./fixtures";
 
 // Estes testes olham o que o build REALMENTE publicou (o Playwright faz `npm run build` e serve o dist), e não só as funções
@@ -36,7 +37,16 @@ test("o <img> do destaque usa exatamente o AVIF do preload, carrega de verdade e
 
   const chosen = await hero.evaluate((img: HTMLImageElement) => img.currentSrc);
   expect(new URL(chosen).pathname, "o <img> escolheu outra foto que não a do preload (seria baixada duas vezes)").toBe(href);
-  await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth), { message: "o AVIF não carregou" }).toBe(3840);
+  // A largura esperada é a do arquivo que o build publicou, e não um número fixo: a TMDB entrega a `original` com o tamanho
+  // que o estúdio enviou (já vieram 2567, 3697 e 3840 px), e o catálogo muda todo dia.
+  const published = Buffer.from(await (await request.get(href!)).body());
+  const { width: fileWidth } = await sharp(published).metadata();
+  expect(fileWidth, "não consegui ler a largura do AVIF publicado").toBeGreaterThan(0);
+  // O piso pega o build gerando um AVIF pequeno demais (a versão de 780 px, por exemplo), que seria um downgrade silencioso.
+  expect(fileWidth!, "o AVIF publicado é estreito demais para uma foto de destaque").toBeGreaterThanOrEqual(1280);
+  await expect
+    .poll(() => hero.evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0)), { message: "o AVIF não carregou inteiro" })
+    .toBe(fileWidth);
 
   const box = await hero.boundingBox();
   expect(box!.width).toBeGreaterThanOrEqual(page.viewportSize()!.width - 2);
